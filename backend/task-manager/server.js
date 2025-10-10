@@ -6,7 +6,7 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 
-
+// used an array for In-memory task storage
 let tasks = [
   { id: 1, title: "Finish Angular Project", description: "Work on dashboard", dueDate: "2025-09-25", status: "pending" },
   { id: 2, title: "Write API Docs", description: "Document endpoints", dueDate: "2025-09-20", status: "done" }
@@ -15,29 +15,6 @@ let tasks = [
 
 app.get('/tasks', (req, res) => {
   res.json(tasks);
-});
-
-
-app.get('/tasks/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  const task = tasks.find(t => t.id === id);
-  if (task) {
-    res.json(task);
-  } else {
-    res.status(404).json({ message: 'Task not found' });
-  }
-});
-
-
-app.put('/tasks/:id', (req, res) => {
-  const id = parseInt(req.params.id);
-  const index = tasks.findIndex(t => t.id === id);
-  if (index !== -1) {
-    tasks[index] = { ...tasks[index], ...req.body, id };  // merge updates
-    res.json(tasks[index]);
-  } else {
-    res.status(404).json({ message: 'Task not found' });
-  }
 });
 
 
@@ -54,6 +31,12 @@ app.post('/tasks', (req, res) => {
   res.status(201).json(newTask);
 });
 
+app.get('/tasks/:id', (req, res) => {
+  const id = parseInt(req.params.id);
+  const task = tasks.find(t => t.id === id);
+  task ? res.json(task) : res.status(404).json({ message: 'Not found' });
+});
+
 
 app.put('/tasks/:id', (req, res) => {
   const { id } = req.params;
@@ -62,7 +45,7 @@ app.put('/tasks/:id', (req, res) => {
   const task = tasks.find(t => t.id === parseInt(id));
   if (!task) return res.status(404).json({ message: "Task not found" });
 
-
+  // Update fields
   task.title = title || task.title;
   task.description = description || task.description;
   task.dueDate = dueDate || task.dueDate;
@@ -82,6 +65,6 @@ app.delete('/tasks/:id', (req, res) => {
   res.json(deletedTask[0]);
 });
 
-
+// Start server
 const PORT = process.env.PORT || 5000;
 app.listen(PORT, () => console.log(` Server running at http://localhost:${PORT}`));
